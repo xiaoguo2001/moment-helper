@@ -17,6 +17,7 @@ export default function NewPostPage() {
     tags: string[];
     images: PostImage[];
     notes: string;
+    scheduledAt: string | null;
   }) => {
     try {
       await createPost(data);

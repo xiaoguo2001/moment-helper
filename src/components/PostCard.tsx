@@ -1,9 +1,9 @@
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Image, Star, CheckCircle } from 'lucide-react';
+import { Image, Star, CheckCircle, Calendar } from 'lucide-react';
 import type { Post } from '../types';
 import { CATEGORY_LABELS, STATUS } from '../types';
-import { formatDate } from '../utils/date';
+import { formatDate, formatScheduleDateTime } from '../utils/date';
 
 interface PostCardProps {
   post: Post;
@@ -66,8 +66,8 @@ export default function PostCard({ post }: PostCardProps) {
             {CATEGORY_LABELS[post.category]}
           </span>
         </div>
-        <span className="text-xs text-gray-400">
-          {formatDate(post.createdAt)}
+        <span className={`text-xs ${post.scheduledAt ? 'text-blue-600' : 'text-gray-400'}`}>
+          {post.scheduledAt ? formatScheduleDateTime(post.scheduledAt) : '未排期'}
         </span>
       </div>
 
@@ -123,6 +123,10 @@ export default function PostCard({ post }: PostCardProps) {
 
       {/* 图标指示器 */}
       <div className="flex items-center gap-2 mt-2">
+        <span className="flex items-center gap-1 text-xs text-gray-400">
+          <Calendar size={12} />
+          {post.scheduledAt ? '计划发布' : `创建于 ${formatDate(post.createdAt)}`}
+        </span>
         {post.status === 'published' && (
           <span className="flex items-center gap-1 text-xs text-green-500">
             <CheckCircle size={12} />

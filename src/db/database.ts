@@ -13,6 +13,16 @@ class PyqDatabase extends Dexie {
       posts: 'id, title, content, category, status, createdAt, publishedAt, updatedAt',
       memos: 'id, content, createdAt, updatedAt',
     });
+    this.version(3).stores({
+      posts: 'id, title, content, category, status, createdAt, scheduledAt, publishedAt, updatedAt',
+      memos: 'id, content, createdAt, updatedAt',
+    }).upgrade(async tx => {
+      await tx.table('posts').toCollection().modify((post: Post) => {
+        if (post.scheduledAt === undefined) {
+          post.scheduledAt = null;
+        }
+      });
+    });
   }
 }
 
@@ -31,6 +41,7 @@ export async function createPost(data: {
   tags: string[];
   images: PostImage[];
   notes: string;
+  scheduledAt: string | null;
 }): Promise<string> {
   const id = generateId();
   const now = new Date().toISOString();
@@ -45,6 +56,7 @@ export async function createPost(data: {
     images: data.images,
     notes: data.notes,
     createdAt: now,
+    scheduledAt: data.scheduledAt,
     publishedAt: null,
     updatedAt: now,
   };
@@ -68,7 +80,7 @@ export async function deletePost(id: string): Promise<void> {
 
 // 获取所有内容
 export async function getAllPosts(): Promise<Post[]> {
-  return db.posts.orderBy('createdAt').reverse().toArray();
+  return sortPostsBySchedule(await db.posts.toArray());
 }
 
 // 根据ID获取内容
@@ -81,11 +93,11 @@ export async function searchPosts(keyword: string): Promise<Post[]> {
   const lowerKeyword = keyword.toLowerCase();
   const allPosts = await db.posts.toArray();
 
-  return allPosts.filter(post =>
+  return sortPostsBySchedule(allPosts.filter(post =>
     post.title.toLowerCase().includes(lowerKeyword) ||
     post.content.toLowerCase().includes(lowerKeyword) ||
     post.tags.some(tag => tag.toLowerCase().includes(lowerKeyword))
-  ).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  ));
 }
 
 // 筛选内容
@@ -110,7 +122,22 @@ export async function filterPosts(options: {
     );
   }
 
-  return posts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return sortPostsBySchedule(posts);
+}
+
+function sortPostsBySchedule(posts: Post[]): Post[] {
+  return [...posts].sort((a, b) => {
+    if (a.scheduledAt && b.scheduledAt) {
+      const scheduleDiff = new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
+      if (scheduleDiff !== 0) return scheduleDiff;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    }
+
+    if (a.scheduledAt && !b.scheduledAt) return -1;
+    if (!a.scheduledAt && b.scheduledAt) return 1;
+
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
 }
 
 // 标记为已发布（自动压缩图片）

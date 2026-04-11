@@ -33,6 +33,7 @@ export default function EditPostPage() {
     tags: string[];
     images: PostImage[];
     notes: string;
+    scheduledAt: string | null;
   }) => {
     if (!id) return;
     try {

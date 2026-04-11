@@ -20,7 +20,7 @@ import { useToast } from '../hooks/useToast';
 import { getPostById, deletePost, updatePost, markAsPublished, markAsDraft } from '../db/database';
 import { copyToClipboard } from '../utils/clipboard';
 import { downloadImagesToAlbum, shareImage } from '../utils/imageUtils';
-import { formatDateTime } from '../utils/date';
+import { formatDateTime, formatScheduleDateTime } from '../utils/date';
 import type { Post } from '../types';
 import { CATEGORY_LABELS, STATUS } from '../types';
 
@@ -298,6 +298,10 @@ export default function DetailPage() {
 
         {/* 时间信息 */}
         <div className="space-y-2 text-xs text-gray-400">
+          <div className="flex items-center gap-2">
+            <Calendar size={14} />
+            计划发布时间：{post.scheduledAt ? formatScheduleDateTime(post.scheduledAt) : '未设置'}
+          </div>
           <div className="flex items-center gap-2">
             <Calendar size={14} />
             创建时间：{formatDateTime(post.createdAt)}

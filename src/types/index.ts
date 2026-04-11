@@ -41,6 +41,7 @@ export interface Post {
   images: PostImage[];
   notes: string;
   createdAt: string;
+  scheduledAt: string | null;
   publishedAt: string | null;
   updatedAt: string;
 }
@@ -102,6 +103,7 @@ export interface PostFormData {
   tags: string[];
   images: PostImage[];
   notes: string;
+  scheduledAt: string | null;
 }
 
 // 备忘录类型

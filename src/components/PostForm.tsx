@@ -3,6 +3,7 @@ import { Save, X } from 'lucide-react';
 import type { Post, Category, CurrentCategory, PostImage } from '../types';
 import { CATEGORY_LABELS, CURRENT_CATEGORIES } from '../types';
 import ImageUploader from './ImageUploader';
+import { fromDateTimeLocalValue, toDateTimeLocalValue } from '../utils/date';
 
 interface PostFormProps {
   initialData?: Post;
@@ -13,6 +14,7 @@ interface PostFormProps {
     tags: string[];
     images: PostImage[];
     notes: string;
+    scheduledAt: string | null;
   }) => void;
   onCancel?: () => void;
   isEditing?: boolean;
@@ -26,6 +28,7 @@ export default function PostForm({ initialData, onSubmit, onCancel, isEditing = 
   const [tagInput, setTagInput] = useState('');
   const [images, setImages] = useState<PostImage[]>(initialData?.images || []);
   const [notes, setNotes] = useState(initialData?.notes || '');
+  const [scheduledAt, setScheduledAt] = useState(toDateTimeLocalValue(initialData?.scheduledAt));
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const isLegacyCategory = initialData ? category !== 'value' && category !== 'trust' && category !== 'persona' && category !== 'conversion' && category !== 'other' : false;
 
@@ -47,6 +50,7 @@ export default function PostForm({ initialData, onSubmit, onCancel, isEditing = 
       tags: tags.filter(t => t.trim()),
       images,
       notes: notes.trim(),
+      scheduledAt: fromDateTimeLocalValue(scheduledAt),
     });
   };
 
@@ -127,6 +131,33 @@ export default function PostForm({ initialData, onSubmit, onCancel, isEditing = 
             当前内容沿用旧分类“{CATEGORY_LABELS[initialData.category]}”，如果不手动修改，保存时会继续保留。
           </p>
         )}
+      </div>
+
+      {/* 计划发布时间 */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          计划发布时间
+        </label>
+        <input
+          type="datetime-local"
+          value={scheduledAt}
+          onChange={e => setScheduledAt(e.target.value)}
+          className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+        />
+        <div className="mt-2 flex items-center justify-between">
+          <p className="text-xs text-gray-400">
+            不填也可以，未排期的内容会排在所有已排期内容后面。
+          </p>
+          {scheduledAt && (
+            <button
+              type="button"
+              onClick={() => setScheduledAt('')}
+              className="text-xs text-blue-500"
+            >
+              清空
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 标签 */}
