@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { CalendarPlus, Save, X } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Save, X } from 'lucide-react';
 import type { Post, Category, CurrentCategory, PostImage } from '../types';
 import { CATEGORY_LABELS, CURRENT_CATEGORIES } from '../types';
 import ImageUploader from './ImageUploader';
@@ -15,7 +15,7 @@ interface PostFormProps {
     images: PostImage[];
     notes: string;
     scheduledAt: string | null;
-  }, options?: { addToCalendar?: boolean }) => void | Promise<void>;
+  }) => void | Promise<void>;
   onCancel?: () => void;
   isEditing?: boolean;
 }
@@ -30,7 +30,6 @@ export default function PostForm({ initialData, onSubmit, onCancel, isEditing = 
   const [notes, setNotes] = useState(initialData?.notes || '');
   const [scheduledAt, setScheduledAt] = useState(toDateTimeLocalValue(initialData?.scheduledAt));
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
-  const submitModeRef = useRef<'save' | 'calendar'>('save');
   const isLegacyCategory = initialData ? category !== 'value' && category !== 'trust' && category !== 'persona' && category !== 'conversion' && category !== 'other' : false;
 
   // 预览URL清理
@@ -52,11 +51,7 @@ export default function PostForm({ initialData, onSubmit, onCancel, isEditing = 
       images,
       notes: notes.trim(),
       scheduledAt: fromDateTimeLocalValue(scheduledAt),
-    }, {
-      addToCalendar: submitModeRef.current === 'calendar',
     });
-
-    submitModeRef.current = 'save';
   };
 
   const handleAddTag = () => {
@@ -222,39 +217,24 @@ export default function PostForm({ initialData, onSubmit, onCancel, isEditing = 
       </div>
 
       {/* 按钮 */}
-      <div className="space-y-3 pt-2">
-        {scheduledAt && (
+      <div className="flex gap-3 pt-2">
+        {onCancel && (
           <button
-            type="submit"
-            onClick={() => { submitModeRef.current = 'calendar'; }}
-            disabled={!content.trim()}
-            className="w-full py-3 bg-green-500 text-white text-sm font-medium rounded-lg active:bg-green-600 disabled:bg-gray-300 disabled:text-gray-500 flex items-center justify-center gap-2"
+            type="button"
+            onClick={onCancel}
+            className="flex-1 py-3 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg active:bg-gray-200"
           >
-            <CalendarPlus size={16} />
-            {isEditing ? '保存并加入日历' : '保存并加入日历'}
+            取消
           </button>
         )}
-
-        <div className="flex gap-3">
-          {onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="flex-1 py-3 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg active:bg-gray-200"
-            >
-              取消
-            </button>
-          )}
-          <button
-            type="submit"
-            onClick={() => { submitModeRef.current = 'save'; }}
-            disabled={!content.trim()}
-            className="flex-1 py-3 bg-blue-500 text-white text-sm font-medium rounded-lg active:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-500 flex items-center justify-center gap-2"
-          >
-            <Save size={16} />
-            {isEditing ? '仅保存修改' : '仅保存'}
-          </button>
-        </div>
+        <button
+          type="submit"
+          disabled={!content.trim()}
+          className="flex-1 py-3 bg-blue-500 text-white text-sm font-medium rounded-lg active:bg-blue-600 disabled:bg-gray-300 disabled:text-gray-500 flex items-center justify-center gap-2"
+        >
+          <Save size={16} />
+          {isEditing ? '保存修改' : '保存'}
+        </button>
       </div>
 
       {/* 分类选择器 */}

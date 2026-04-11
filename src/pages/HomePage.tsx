@@ -3,18 +3,24 @@ import BottomNav from '../components/BottomNav';
 import SearchBar from '../components/SearchBar';
 import FilterBar from '../components/FilterBar';
 import PostCard from '../components/PostCard';
+import Toast from '../components/Toast';
 import { usePosts } from '../hooks/usePosts';
-import { FileText } from 'lucide-react';
+import { CalendarPlus, FileText } from 'lucide-react';
 import type { CurrentCategory, PostStatus } from '../types';
 import { CURRENT_CATEGORIES, CURRENT_CATEGORY_DESCRIPTIONS } from '../types';
+import { markPostsCalendarAdded } from '../db/database';
+import { useToast } from '../hooks/useToast';
+import { downloadPostsCalendarEvents } from '../utils/calendar';
 
 export default function HomePage() {
   const guideCategories: Array<Exclude<CurrentCategory, 'other'>> = ['value', 'trust', 'persona', 'conversion'];
+  const { toast, showSuccess, showInfo, showError } = useToast();
 
   const {
     posts,
     loading,
     filters,
+    loadPosts,
     updateFilters,
     clearFilters,
   } = usePosts();
@@ -35,6 +41,26 @@ export default function HomePage() {
     updateFilters({ hasImages });
   };
 
+  const scheduledPosts = posts.filter(post => post.scheduledAt);
+  const pendingCalendarPosts = scheduledPosts.filter(post => !post.calendarAddedAt);
+
+  const handleBatchAddCalendar = async () => {
+    if (pendingCalendarPosts.length === 0) {
+      showInfo('当前没有待加入日历的已排期内容');
+      return;
+    }
+
+    const downloaded = downloadPostsCalendarEvents(pendingCalendarPosts);
+    if (!downloaded) {
+      showError('生成日历文件失败');
+      return;
+    }
+
+    await markPostsCalendarAdded(pendingCalendarPosts.map(post => post.id));
+    await loadPosts();
+    showSuccess(`已生成 1 个日历文件，包含 ${pendingCalendarPosts.length} 条排期`);
+  };
+
   return (
     <Layout title="朋友圈文案库">
       <div className="p-4 space-y-4">
@@ -53,6 +79,16 @@ export default function HomePage() {
           onStatusChange={handleStatusChange}
           onHasImagesChange={handleHasImagesChange}
         />
+
+        {pendingCalendarPosts.length > 0 && (
+          <button
+            onClick={handleBatchAddCalendar}
+            className="w-full py-3 bg-green-500 text-white text-sm font-medium rounded-lg active:bg-green-600 flex items-center justify-center gap-2"
+          >
+            <CalendarPlus size={16} />
+            一键加入日历（{pendingCalendarPosts.length}条）
+          </button>
+        )}
 
         <section className="bg-white rounded-xl border border-gray-100 p-3">
           <div className="grid grid-cols-2 gap-2">
@@ -102,6 +138,7 @@ export default function HomePage() {
       </div>
 
       <BottomNav />
+      <Toast {...toast} />
     </Layout>
   );
 }

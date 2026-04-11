@@ -23,6 +23,16 @@ class PyqDatabase extends Dexie {
         }
       });
     });
+    this.version(4).stores({
+      posts: 'id, title, content, category, status, createdAt, scheduledAt, calendarAddedAt, publishedAt, updatedAt',
+      memos: 'id, content, createdAt, updatedAt',
+    }).upgrade(async tx => {
+      await tx.table('posts').toCollection().modify((post: Post) => {
+        if (post.calendarAddedAt === undefined) {
+          post.calendarAddedAt = null;
+        }
+      });
+    });
   }
 }
 
@@ -57,6 +67,7 @@ export async function createPost(data: {
     notes: data.notes,
     createdAt: now,
     scheduledAt: data.scheduledAt,
+    calendarAddedAt: null,
     publishedAt: null,
     updatedAt: now,
   };
@@ -67,8 +78,19 @@ export async function createPost(data: {
 
 // 更新内容
 export async function updatePost(id: string, data: Partial<Post>): Promise<void> {
+  const existingPost = await db.posts.get(id);
+  if (!existingPost) return;
+
+  const shouldResetCalendarAdded =
+    data.scheduledAt !== undefined && data.scheduledAt !== existingPost.scheduledAt ||
+    data.title !== undefined && data.title !== existingPost.title ||
+    data.content !== undefined && data.content !== existingPost.content ||
+    data.category !== undefined && data.category !== existingPost.category ||
+    data.notes !== undefined && data.notes !== existingPost.notes;
+
   await db.posts.update(id, {
     ...data,
+    ...(shouldResetCalendarAdded ? { calendarAddedAt: null } : {}),
     updatedAt: new Date().toISOString(),
   });
 }
@@ -183,6 +205,20 @@ export async function toggleFavorite(id: string): Promise<boolean> {
   });
 
   return newStatus === 'favorite';
+}
+
+export async function markPostsCalendarAdded(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+
+  const now = new Date().toISOString();
+  await db.transaction('rw', db.posts, async () => {
+    for (const id of ids) {
+      await db.posts.update(id, {
+        calendarAddedAt: now,
+        updatedAt: now,
+      });
+    }
+  });
 }
 
 // ============ 备忘录相关操作 ============

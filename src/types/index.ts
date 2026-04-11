@@ -42,6 +42,7 @@ export interface Post {
   notes: string;
   createdAt: string;
   scheduledAt: string | null;
+  calendarAddedAt: string | null;
   publishedAt: string | null;
   updatedAt: string;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Image, Star, CheckCircle, Calendar } from 'lucide-react';
+import { Image, Star, CheckCircle, Calendar, BellRing } from 'lucide-react';
 import type { Post } from '../types';
 import { CATEGORY_LABELS, STATUS } from '../types';
 import { formatDate, formatScheduleDateTime } from '../utils/date';
@@ -127,6 +127,12 @@ export default function PostCard({ post }: PostCardProps) {
           <Calendar size={12} />
           {post.scheduledAt ? '计划发布' : `创建于 ${formatDate(post.createdAt)}`}
         </span>
+        {post.calendarAddedAt && (
+          <span className="flex items-center gap-1 text-xs text-purple-500">
+            <BellRing size={12} />
+            已加入日历
+          </span>
+        )}
         {post.status === 'published' && (
           <span className="flex items-center gap-1 text-xs text-green-500">
             <CheckCircle size={12} />
