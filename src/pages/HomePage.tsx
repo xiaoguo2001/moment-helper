@@ -5,7 +5,8 @@ import FilterBar from '../components/FilterBar';
 import PostCard from '../components/PostCard';
 import { usePosts } from '../hooks/usePosts';
 import { FileText } from 'lucide-react';
-import type { Category, PostStatus } from '../types';
+import type { CurrentCategory, PostStatus } from '../types';
+import { CURRENT_CATEGORIES, CURRENT_CATEGORY_DESCRIPTIONS } from '../types';
 
 export default function HomePage() {
   const {
@@ -20,7 +21,7 @@ export default function HomePage() {
     updateFilters({ searchKeyword: keyword || undefined });
   };
 
-  const handleCategoryChange = (category?: Category) => {
+  const handleCategoryChange = (category?: CurrentCategory) => {
     updateFilters({ category });
   };
 
@@ -50,6 +51,23 @@ export default function HomePage() {
           onStatusChange={handleStatusChange}
           onHasImagesChange={handleHasImagesChange}
         />
+
+        <section className="bg-white rounded-xl border border-gray-100 p-4 space-y-3">
+          <div>
+            <h2 className="text-sm font-medium text-gray-900">分类说明</h2>
+            <p className="text-xs text-gray-500 mt-1">新内容统一使用这 5 种分类，旧内容会继续保留原分类显示。</p>
+          </div>
+          <div className="space-y-2">
+            {(Object.entries(CURRENT_CATEGORIES) as [CurrentCategory, string][]).map(([key, label]) => (
+              <div key={key} className="rounded-lg bg-gray-50 px-3 py-2">
+                <div className="text-sm font-medium text-gray-800">{label}</div>
+                <div className="text-xs text-gray-500 mt-1">
+                  {key === 'other' ? '暂时不适合归类的内容。' : CURRENT_CATEGORY_DESCRIPTIONS[key]}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* 内容列表 */}
         {loading ? (

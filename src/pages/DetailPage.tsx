@@ -22,7 +22,7 @@ import { copyToClipboard } from '../utils/clipboard';
 import { downloadImagesToAlbum, shareImage } from '../utils/imageUtils';
 import { formatDateTime } from '../utils/date';
 import type { Post } from '../types';
-import { CATEGORIES, STATUS } from '../types';
+import { CATEGORY_LABELS, STATUS } from '../types';
 
 export default function DetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -229,7 +229,7 @@ export default function DetailPage() {
             {STATUS[post.status]}
           </span>
           <span className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded">
-            {CATEGORIES[post.category]}
+            {CATEGORY_LABELS[post.category]}
           </span>
         </div>
 

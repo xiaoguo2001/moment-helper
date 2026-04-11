@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Image, Star, CheckCircle } from 'lucide-react';
 import type { Post } from '../types';
-import { CATEGORIES, STATUS } from '../types';
+import { CATEGORY_LABELS, STATUS } from '../types';
 import { formatDate } from '../utils/date';
 
 interface PostCardProps {
@@ -63,7 +63,7 @@ export default function PostCard({ post }: PostCardProps) {
             {STATUS[post.status]}
           </span>
           <span className="text-xs text-gray-400">
-            {CATEGORIES[post.category]}
+            {CATEGORY_LABELS[post.category]}
           </span>
         </div>
         <span className="text-xs text-gray-400">

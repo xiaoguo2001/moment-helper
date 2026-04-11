@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Save, X } from 'lucide-react';
-import type { Post, Category, PostImage } from '../types';
-import { CATEGORIES } from '../types';
+import type { Post, Category, CurrentCategory, PostImage } from '../types';
+import { CATEGORY_LABELS, CURRENT_CATEGORIES } from '../types';
 import ImageUploader from './ImageUploader';
 
 interface PostFormProps {
@@ -21,12 +21,13 @@ interface PostFormProps {
 export default function PostForm({ initialData, onSubmit, onCancel, isEditing = false }: PostFormProps) {
   const [title, setTitle] = useState(initialData?.title || '');
   const [content, setContent] = useState(initialData?.content || '');
-  const [category, setCategory] = useState<Category>(initialData?.category || 'thinking');
+  const [category, setCategory] = useState<Category>(initialData?.category || 'value');
   const [tags, setTags] = useState<string[]>(initialData?.tags || []);
   const [tagInput, setTagInput] = useState('');
   const [images, setImages] = useState<PostImage[]>(initialData?.images || []);
   const [notes, setNotes] = useState(initialData?.notes || '');
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
+  const isLegacyCategory = initialData ? category !== 'value' && category !== 'trust' && category !== 'persona' && category !== 'conversion' && category !== 'other' : false;
 
   // 预览URL清理
   useEffect(() => {
@@ -118,9 +119,14 @@ export default function PostForm({ initialData, onSubmit, onCancel, isEditing = 
           onClick={() => setShowCategoryPicker(true)}
           className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-sm text-left flex items-center justify-between"
         >
-          <span>{CATEGORIES[category]}</span>
+          <span>{CATEGORY_LABELS[category]}</span>
           <span className="text-gray-400">▼</span>
         </button>
+        {isEditing && initialData && isLegacyCategory && (
+          <p className="mt-2 text-xs text-amber-600">
+            当前内容沿用旧分类“{CATEGORY_LABELS[initialData.category]}”，如果不手动修改，保存时会继续保留。
+          </p>
+        )}
       </div>
 
       {/* 标签 */}
@@ -205,8 +211,11 @@ export default function PostForm({ initialData, onSubmit, onCancel, isEditing = 
         <div className="fixed inset-0 z-50 bg-black/50" onClick={() => setShowCategoryPicker(false)}>
           <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl p-4" onClick={e => e.stopPropagation()}>
             <div className="text-center text-sm text-gray-500 mb-3">选择分类</div>
+            <div className="text-xs text-gray-400 mb-3 text-center">
+              新建和重新分类时使用以下 5 个新分类
+            </div>
             <div className="grid grid-cols-2 gap-2">
-              {(Object.entries(CATEGORIES) as [Category, string][]).map(([key, label]) => (
+              {(Object.entries(CURRENT_CATEGORIES) as [CurrentCategory, string][]).map(([key, label]) => (
                 <button
                   key={key}
                   type="button"

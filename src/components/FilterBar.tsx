@@ -1,13 +1,13 @@
 import { ChevronDown, X } from 'lucide-react';
 import { useState } from 'react';
-import type { Category, PostStatus } from '../types';
-import { CATEGORIES, STATUS } from '../types';
+import type { CurrentCategory, PostStatus } from '../types';
+import { CURRENT_CATEGORIES, STATUS } from '../types';
 
 interface FilterBarProps {
-  category?: Category;
+  category?: CurrentCategory;
   status?: PostStatus;
   hasImages?: boolean;
-  onCategoryChange: (category?: Category) => void;
+  onCategoryChange: (category?: CurrentCategory) => void;
   onStatusChange: (status?: PostStatus) => void;
   onHasImagesChange: (hasImages?: boolean) => void;
 }
@@ -41,7 +41,7 @@ export default function FilterBar({
             category ? 'bg-blue-500 text-white' : 'bg-white border border-gray-200 text-gray-600'
           }`}
         >
-          {category ? CATEGORIES[category] : '分类'}
+          {category ? CURRENT_CATEGORIES[category] : '分类'}
           <ChevronDown size={14} />
         </button>
 
@@ -90,7 +90,7 @@ export default function FilterBar({
               >
                 全部
               </button>
-              {(Object.entries(CATEGORIES) as [Category, string][]).map(([key, label]) => (
+              {(Object.entries(CURRENT_CATEGORIES) as [CurrentCategory, string][]).map(([key, label]) => (
                 <button
                   key={key}
                   onClick={() => { onCategoryChange(key); setShowCategoryPicker(false); }}
