@@ -9,6 +9,8 @@ import type { CurrentCategory, PostStatus } from '../types';
 import { CURRENT_CATEGORIES, CURRENT_CATEGORY_DESCRIPTIONS } from '../types';
 
 export default function HomePage() {
+  const guideCategories: Array<Exclude<CurrentCategory, 'other'>> = ['value', 'trust', 'persona', 'conversion'];
+
   const {
     posts,
     loading,
@@ -52,24 +54,16 @@ export default function HomePage() {
           onHasImagesChange={handleHasImagesChange}
         />
 
-        <section className="bg-white rounded-xl border border-gray-100 p-3 space-y-2">
-          <div>
-            <h2 className="text-sm font-medium text-gray-900">分类说明</h2>
-            <p className="text-[11px] leading-4 text-gray-500 mt-0.5">
-              新内容统一用这 5 种分类，旧内容继续保留原分类显示。
-            </p>
-          </div>
+        <section className="bg-white rounded-xl border border-gray-100 p-3">
           <div className="grid grid-cols-2 gap-2">
-            {(Object.entries(CURRENT_CATEGORIES) as [CurrentCategory, string][]).map(([key, label]) => (
+            {guideCategories.map(key => (
               <div
                 key={key}
-                className={`rounded-lg bg-gray-50 px-3 py-2 ${
-                  key === 'other' ? 'col-span-2' : ''
-                }`}
+                className="rounded-lg bg-gray-50 px-3 py-2"
               >
-                <div className="text-sm font-medium leading-5 text-gray-800">{label}</div>
+                <div className="text-sm font-medium leading-5 text-gray-800">{CURRENT_CATEGORIES[key]}</div>
                 <div className="text-[11px] leading-4 text-gray-500 mt-0.5">
-                  {key === 'other' ? '暂时不适合归类的内容。' : CURRENT_CATEGORY_DESCRIPTIONS[key]}
+                  {CURRENT_CATEGORY_DESCRIPTIONS[key]}
                 </div>
               </div>
             ))}

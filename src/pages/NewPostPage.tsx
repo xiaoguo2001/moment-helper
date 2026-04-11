@@ -5,6 +5,7 @@ import Toast from '../components/Toast';
 import { useToast } from '../hooks/useToast';
 import { createPost } from '../db/database';
 import type { Category, PostImage } from '../types';
+import { downloadPostCalendarEvent } from '../utils/calendar';
 
 export default function NewPostPage() {
   const navigate = useNavigate();
@@ -18,10 +19,15 @@ export default function NewPostPage() {
     images: PostImage[];
     notes: string;
     scheduledAt: string | null;
-  }) => {
+  }, options?: { addToCalendar?: boolean }) => {
     try {
       await createPost(data);
-      showSuccess('保存成功');
+      if (options?.addToCalendar && data.scheduledAt) {
+        const added = downloadPostCalendarEvent(data);
+        showSuccess(added ? '已保存，并生成日历文件' : '已保存，但生成日历失败');
+      } else {
+        showSuccess('保存成功');
+      }
       setTimeout(() => {
         navigate('/');
       }, 500);
